@@ -1,0 +1,2515 @@
+<html>
+<head>
+   <TITLE>WebBasic Language Reference</TITLE>
+</head>
+<body TEXT="#000000" BGCOLOR="#FFFFFF" LINK="#808000" VLINK="#808000" ALINK="#0000FF">
+<center>
+<script type="text/javascript"><!--
+google_ad_client = "pub-2674404638298268";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text_image";
+google_ad_channel ="";
+google_color_border = "FFFFC0";//"000000";
+google_color_bg = "FFFFC0";
+google_color_link = "0000CC";
+google_color_url = "008000";
+google_color_text = "000000";
+//--></script>
+<script type="text/javascript"   src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+<br/>
+<h2><b><i><font color=blue>WebBasic Language Reference</FONT></i></b></h2></CENTER>
+WebBasic is an old language, BASIC, designed for a new purpose: Web programming.
+It is great for CGI work and dynamic generation of HTML.  
+It is a subset of QBasic and QuickBasic without the keyboard commands.
+<p>
+    <a href="#VARIABLES">Variables and Constants</a>
+<br/><a href="#EXPRESSIONS">Expressions</a>
+<br/><a href="#OUTPUT">Output Commands</a>
+<br/><a href="#CONDxANDxBRANCHING">Conditional,Looping and Branching Commands</a>
+<br/><a href="#STRINGxCOMMANDS">String Commands and Functions</a>
+<br/><a href="#NUMBERxCOMMANDS">Number Commands and Functions</a>
+<br/><a href="#DATExCOMMANDS">Date and Time Commands and Functions</a>
+<br/><a href="#FILExCOMMANDS">File and Directory Commands</a>
+<br/><a href="#DATABASExCOMMANDS">Database Commands- SQL and ODBC</a>
+<br/><a href="#GRAPHICSxCOMMANDS">Graphics Commands</a>
+<br/><a href="#CGIxSTATEMENTS">Internet and CGI Commands and Functions</a>
+<br/><a href="#MISCELLANEOUSxCOMMANDS">Miscellaneous Commands and Functions</a>
+<br/><a  href="#INDEX">Commands and Function Index</a>
+<br/><a href="#INIFILE">Initialization File</a>
+<hr/>
+
+<h2><a name="INIFILE"></a>Initialization File</h2>
+Webbasic Interpreter reads a file on startup that allows certain parameters
+to be set. The filename is <I>ddgbas.ini</I>. On Windows, the file is first
+checked in the Windows directory (as identified by the WINDIR environment
+variable), and then if not found, the current directory (usually the same one
+as the cgibasic file). Under Linux and Unix, the file pointed to by the 
+DDGBASINI environment variable is checked first. If the file doesn't exist,
+then ddgbas.ini in the current directory is checked.
+The format of the file is as follows:<br/>
+<pre>
+[MISC]
+scriptdir=e:\ddg\src\ddgbas
+startdir=e:\ddg\src\ddgbas
+uploaddir=c:\tmp
+uploadallowed=Y
+emailvia=283.43.95.19
+emailfrom=youremail@myemail.com
+emailallowed=Y
+shellallowed=Y
+</pre>
+The initialization file does not have to exist. The keywords have the following
+meanings: <TABLE WIDTH=100%>
+<tr><td>scriptdir<td>The directory where your scripts are located.
+<tr><td>startdir<td>The directory to start in, the program changes directory
+to here before starting execuation of your program.
+<tr><td>uploaddir<td>The directory to upload files to.
+<tr><td>uploadallowed<td>HTTP file uploads allowed(Y default), or not allowed(N).
+If not allowed, the file is still sent, but not written to disk.
+<tr><td>emailvia<td>The computer name or IP address of the SMTP server 
+to send email to.
+<tr><td>emailfrom<td>All email will be from this address, unless specified 
+in the EMAIL command.
+<tr><td>emailallowed<td>Y or N, default Y. If N, the EMAIL command is disabled.
+<tr><td>shellallowed<td>Y or N, default Y. If N, the SHELL command is disabled.
+<tr><td>looplimit<td>Maximum number of loop iterations, -1 - infinite, 99999 - default, useful for preventing infinite loops.
+</TABLE>
+<hr/>
+<h2><a name="VARIABLES"></a>Variables and Constants</h2>
+There are three kinds of variables in Webbasic, numeric, string, and date/time.
+Variable names may be up to 30 characters long. 
+String variables end with the $ character, numeric and date variables do not.
+Date variables are actually numbers, one uses date functions to display dates.
+Because date variables are numeric, date arithmetic is supported.
+One dimensional arrays are supported, and the DIM command also.  
+Here are some example variable names:<UL>
+<LI>name$ - String variable that holds up to 1000 characters.
+<LI>total - Numeric variable that holds integer and floating point numbers.
+<LI>address$(2) - Array String variable, 2 is the subscript
+<LI>tot(1) - Array Numeric variable, 1 is the subscript
+<LI>DIM tot(100) - Array Numeric variable, 0..100 is the subscript
+</UL>
+In WebBasic, <I>total</I> and <i>total$</i> is one variable expressed 
+as a number and a string. There are only global variables, and variables 
+do not need to be declared before use. The first occurence of a variable 
+(including array variables)
+creates it with a string value of "" and a numeric value of 0. 
+<br/>Constants are created with the CONST keyword in front of an assignment
+commands, ex. CONST MAX_SIZE=10
+<P>There are also predefined variables for the CGI environment.
+<table border=1>
+<caption>CGI Environment Variables</caption>
+<tr><th>CGI Name<th>Variable Name
+<tr><td>AUTH_TYPE<td>AUTH_TYPE$
+<tr><td>CONTENT_LENGTH<td>CONTENT_LENGTH
+<tr><td>CONTENT_TYPE<td>CONTENT_TYPE$
+<tr><td>DOCUMENT_ROOT<td>DOCUMENT_ROOT$
+<tr><td>GATEWAY_INTERFACE<td>GATEWAY_INTERFACE$
+<tr><td>HTTP_ACCEPT<td>HTTP_ACCEPT$
+<tr><td>HTTP_COOKIE<td>HTTP_COOKIE$
+<tr><td>HTTP_FROM<td>HTTP_FROM$
+<tr><td>HTTP_REFERER<td>HTTP_REFERER$
+<tr><td>HTTP_USER_AGENT<td>HTTP_USER_AGENT$
+<tr><td>PATH_INFO<td>PATH_INFO$ 
+<tr><td colspan=2>Each part of the path may also be accessed using PATH_INFO$(1), PATH_INFO$(2), ...
+<tr><td>PATH_TRANSLATED<td>PATH_TRANSLATED$
+<tr><td>QUERY_STRING<td>QUERY_STRING$
+<tr><td>REMOTE_ADDR<td>REMOTE_ADDR$
+<tr><td>REMOTE_HOST<td>REMOTE_HOST$
+<tr><td>REMOTE_IDENT<td>REMOTE_IDENT$
+<tr><td>REMOTE_USER<td>REMOTE_USER$
+<tr><td>REQUEST_METHOD<td>REQUEST_METHOD$
+<tr><td>SCRIPT_NAME<td>SCRIPT_NAME$
+<tr><td>SERVER_NAME<td>SERVER_NAME$
+<tr><td>SERVER_PROTOCOL<td>SERVER_PROTOCOL$
+<tr><td>SERVER_SOFTWARE<td>SERVER_SOFTWARE$
+</table>
+<P>Other predefined variables and constants:
+<table border=1>
+<caption>Other Variables and Constants</caption>
+<tr><th>Variable Name<th>Description
+<tr><td>ERR<td>Numeric variable set on file operations, 0 is success.
+<tr><td>OSTYPE$<td>Type of operating system, "WIN" if Windows, 
+   or "UNIX" for Unix or Linux.
+<tr><td>PI<td>Mathematical constant of PI
+<tr><td>UPLOAD_COUNT<td>Number of files uploaded via browser file upload
+<tr><td>UPLOAD_FILE$<td>Filename of uploaded file. If multiple files are 
+  uploaded, UPLOAD_FILE$(0) contains filename of first file, 
+  UPLOAD_FILE$(1) the 2nd file, etc.
+<tr><td>UPLOAD_TYPE$<td>The content type of the uploaded file. If multiple
+  files, UPLOAD_TYPE$(0) for the first file, UPLOAD_TYPE$(1) the 2nd, etc.
+<tr><td>UPLOAD_CLIENT_FILE$<td>Filename of client(browser) side file, 
+  if multiple files uploaded, UPLOAD_CLIENT_FILE$(0) contains filename 
+  of first file, UPLOAD_CLIENT_FILE$(1) the 2nd file, etc.
+<tr><td>UPLOAD_FILESIZE<td>The file size of the uploaded file. If multiple
+  files, UPLOAD_FILESIZE(0) for the first file, UPLOAD_FILESIZE(1) the 2nd, etc.
+<tr><td>QUERYFIELD_NAME$<td>This array variable holds the name of the query 
+  fields in the URL. It gives a simple method of looking at QUERY_STRING$. 
+  Most query string values are passed as name=value pairs. <b>Note that name=value
+  query fields are automatically defined as a WebBasic variable</b>, and that 
+  this variable is an alternative. For instance, if the query string is 
+  ?a=1&b=dbname, then a variable named "a$" and "b$" are automatically created
+  with the values of "1" and "dbname".
+  QUERYFIELD_NAME$(1) for the first file, QUERYFIELD_NAME(2) 
+<tr><td>QUERYFIELD_VALUE$<td>This array variable holds the value of the value 
+  part of a name=value QUERY_STRING.
+  QUERYFIELD_VALUE$(1) for the first value, QUERYFIELD_VALUE(2) the 2nd, etc.
+<tr><td>FORMFIELD_NAME$<td>This array variable holds the names of form fields.
+   FORMFIELD_NAME$(1) the first field, FORMFIELD_NAME$(2) the 2nd, etc.
+  <b>Note that form fields are automatically defined as a WebBasic variable</b>, 
+  and that this variable is an alternative way of looking at the form data.
+<tr><td>FORMFIELD_VALUE$<td>This array variable holds the value of form fields.
+   FORMFIELD_VALUE$(1) the first field, FORMFIELD_VALUE$(2) the 2nd, etc.
+<tr><td>QUOTE$<td>The " character, same as chr$(34)
+</table>
+<hr/>
+<h2>
+<a name="EXPRESSIONS"></a>Expressions
+</h2>
+WebBasic supports the basic mathematically expressions and string expressions.
+To concatenate two strings, use the + operator: name$ + " was here".
+Mathematically expressions consist of operators <i>( + - * / ^ % )</i> and 
+numeric constants and variables. Example:  a = a + (5+c) / 2. 
+There are both Commands and Functions in WebBasic. 
+Functions always encloses its arguments within
+parenthesis, ex. sin(30), and Commands do not use parenthesis around
+its argument, ex. PRINT "Hello".
+<hr/>
+<h2>
+<a name="OUTPUT"></a>Output Commands
+</h2>
+There are three commands used by WebBasic to output data :<br/>
+<h3><a name="ECHO"><h3>ECHO</h3></a></h3>
+<b>Syntax</b><br/>
+ECHO characters to output <br/> or<br/>
+!characters to output<br/>
+The ECHO command outputs whatever follows the word ECHO or ! until the end
+of line. Variables or functions are not evaluated as part of this command,
+it simply provides an easy way to output characters.
+Example:<pre>
+ECHO Welcome To My Home Page
+for j = 1 to 10
+!&lt;B&gt;Hello World 10 Times&lt;/B&gt;
+next
+</pre>
+<br/>
+<h3><a name="PRINT"><h3>PRINT and WRITE</h3></a></h3>
+<b>Syntax</b><br/>
+PRINT [#filenumber,] [USING picture;][expressionlist] [{; | ,}]<br/>
+WRITE [#filenumber,] [expressionlist] <P>
+Usually you will use the PRINT or ECHO command to output HTML. 
+You may also use <b>?</b> (ex. ? "Hello") instead of the word PRINT.
+If an IMAGE command is active, then PRINT and WRITE write to the open 
+image file.
+Example:<br/><pre>PRINT "Hello ", name$
+PRINT USING "Amount is: $$###,###,###.##"; amt
+PRINT USING "& $$###,###.##"; "Tax is "; amt * .06
+WRITE #1,date$,a,b,c</pre>
+<br/>The USING clause is optional, and picture may be the following:<br/>
+<pre><b>Characters Used to Format a Numeric Expression</b>
+ #     Digit position                -  Placed after digits, print tailing -
+ .     Decimal point                    if negative
+ ,     Use the thousands separator   $$ Print dollar sign
+ ^^^^  Use exponential format        ** Asterick fill
+
+<b>Characters Used to Format a String</b>
+ &     Prints entire string         \ \  Prints first n characters where n
+ !     Prints first character            is number of characters between the
+                                         backslashes + 2.
+
+</pre>
+Any other character in the picture is printed as is.  To print a picture 
+character, precede it with an _ (ex. _$). 
+<hr/>
+<h2>
+<a name="CONDxANDxBRANCHING"></a>Conditional,Looping and Branching Commands
+</h2>
+<a href="#IF">IF</a>
+<br/><a href="#SELECT">SELECT CASE</a>
+<br/><a href="#FOR">FOR</a>
+<br/><a href="#EXITxDO">EXIT DO</a>
+<br/><a href="#EXITxFOR">EXIT FOR</a>
+<br/><a href="#DO">DO ... LOOP</a>
+<br/><a href="#WHILE">WHILE</a>
+<br/><a href="#GOTO">GOTO</a>
+<br/><a href="#GOSUB">GOSUB</a>
+<br/><a href="#RETURN">RETURN</a>
+<hr/>
+<h3>
+<a name="IF"></a>IF</h3>
+There are two types of IF commands, single line and multiline. A single line
+IF command is written on one line, while multiline occurs on more than
+one line and end with a required ENDIF word.
+The IF command evaluates an expression and if true executes
+the code immediately following the required THEN keyword, if the expression
+evaluates to false,  execution jumps to either the end of the if 
+or the optional ELSE command. Embedded ifs (if within an if) are supported.
+Muliple conditions are supported. Use the AND and OR keywords to connect the 
+conditions, use parenthesis around each condition to ensure proper evaluation.
+The NOT keyword is now supported also.
+<br/>
+Example:
+<pre>REM Single line if
+If name$ = "Paul" Then Print "Greetings Paul" else Print "Do I know you?"
+REM Multiline if
+if name$ = "Paul" then
+   print "Greeting Paul"
+else
+   print "Do I know you?"
+endif
+REM Multiple conditions
+IF (cnt>10) AND ("name$ <> "") THEN print name$;" has ";cnt;" books."</pre>
+<hr/>
+<h3>
+<a name="SELECT"></a>SELECT CASE</h3>
+Executes a statement block depending on an expression. The expression
+can be string or numeric.
+Example:
+<pre>amt=200.50
+SELECT CASE amt
+   CASE IS < 0
+      PRINT "Amount should not be less than zero."
+   CASE 1,2,4,8,16
+      PRINT "Amount is a power of 2 less than 17"
+   CASE 1 TO 100
+      PRINT "Amount is between 1 and 100"
+   CASE 101 TO 200
+      PRINT "Amount is between 100 and 200"
+   CASE IS > 200
+      PRINT "Amount is more than 200"
+END SELECT
+</pre>
+
+<hr/>
+<h3>
+<a name="FOR"></a>FOR</>
+<b>Syntax:</b>
+   for var = start to end [STEP n]
+<br/>
+The FOR command is used to execute a block
+of code for a fixed number of times. It executes the block of code for each 
+iteration from start to end. The block of code starts on the line after the
+for and until the required NEXT command. 
+For blocks may be nested 10 levels.
+Example:
+<pre>For Counter = 1 To 5
+   Print "The value of Counter is ", Counter
+   REM Notice how Counter automatically has a string value also
+      Print "The value of Counter is ", Counter$
+Next</pre>
+<P>
+<hr/>
+<h3>
+<a name="EXITxFOR"></a>EXIT FOR</h3>
+<b>Syntax:</b>
+   EXIT FOR
+<br/>
+The EXIT FOR command is used to immediately exit a for loop.
+Example:
+<pre>amt=100
+For Counter = 1 To 5
+   amt=amt+100
+   Print "The value of amt is ", amt
+   if amt &gt; 300 then exit for
+Next</pre>
+<P>
+<hr/>
+<h3>
+<a name="EXITxDO"></a>EXIT DO</h3>
+<b>Syntax:</b>
+   EXIT DO
+<br/>
+The EXIT DO command is used to immediately exit a DO loop.
+Example:
+<pre>
+DO
+   if x &lt; 0 then exit do
+   x=x+1
+LOOP UNTIL x>20</pre>
+<P>
+<hr/>
+<h3>
+<a name="DO"></a>DO ... LOOP</h3>
+<b>Syntax:</b>
+<pre>DO [{WHILE | UNTIL} condition]
+    [statementblock]
+LOOP
+
+DO
+    [statementblock]
+LOOP [{WHILE | UNTIL} condition]
+</pre>
+The DO command repeats a block of statements while a condition is true (WHILE)
+or until a condition becomes true (UNTIL). <br/>
+Example:
+<pre>a=0
+DO UNTIL a > 10
+   Print "The value of a is ", a
+   a = a + 1
+LOOP</pre>
+<P>
+<hr/>
+<h3>
+<a name="WHILE"></a>WHILE</h3>
+<b>Syntax:</b>
+<pre>WHILE cond 
+   command
+   command
+WEND</pre>
+<br/>
+The WHILE command is used to execute a block of code while a condition is 
+true.<br/>
+Example:
+<pre>a=0
+WHILE a < 10
+   Print "The value of a is ", a
+   a = a + 1
+WEND</pre>
+<P>
+<hr/>
+<h3>
+<a name="GOTO"></a>GOTO</h3>
+<b>Syntax</b><br/>
+GOTO n ' a number<br/>
+GOTO label ' a label
+<P>
+Goto branches execution to a label defined elsewhere
+in the program. Once a Goto finds a matching label, execution continues
+on from the Label forward.
+<br/>Example:
+<pre>Goto 100
+Print "You won't see this print!"
+rem this goto will not execute either
+goto finish
+100
+Print "After 100 label" 
+rem Here is another label
+finish:
+print "Now we are finished"</pre>
+<hr/>
+<h3>
+<a name="GOSUB"></a>GOSUB</h3>
+<h3>
+<a name="RETURN"></a>RETURN</h3>
+GOSUB is like Goto, except the RETURN statment will return
+to the command after GOSUB. The code after the label until the RETURN is
+known as a subroutine.  Normally, subroutines are defined at the end of the
+program.
+Example:
+<pre>a=0
+Gosub 100
+Print "The value of a is ",a
+Gosub mysub
+Print "The value of a is ",a
+End
+100
+a = a + 10
+return
+mysub:
+a = a - 10
+return
+</pre>
+
+<hr/><h2>
+<a name="FILExCOMMANDS"></a>File and Directory Commands</h2>
+    <a href="#APPEND">APPEND</a>
+<br/><a href="#CHDIR">CHDIR</a>
+<br/><a href="#CLOSE">CLOSE</a>
+<br/><a href="#CURDIR">CURDIR$</a>
+<br/><a href="#EOF">EOF</a>
+<br/><a href="#FILES">FILES</a>
+<br/><a href="#FREEFILE">FREEFILE</a>
+<br/><a href="#FILEEXISTS">FILEEXISTS</a>
+<br/><a href="#FILEISEXECUTABLE">FILEISEXECUTABLE</a>
+<br/><a href="#FILEISFOLDER">FILEISFOLDER</a>
+<br/><a href="#FILEISLEGAL">FILEISLEGAL</a>
+<br/><a href="#FILEISPROGRAM">FILEISPROGRAM</a>
+<br/><a href="#FILEISREADABLE">FILEISREADABLE</a>
+<br/><a href="#FILEISWRITEABLE">FILEISWRITEABLE</a>
+<br/><a href="#FILESIZE">FILESIZE</a>
+<br/><a href="#FILETIMESTAMP">FILETIMESTAMP</a>
+<br/><a href="#KILL">KILL</a>
+<br/><a href="#LINEINPUT">LINE INPUT</a>
+<br/><a href="#LOF">LOF</a>
+<br/><a href="#MKDIR">MKDIR</a>
+<br/><a href="#OPEN">OPEN</a>
+<br/><a href="#PRINT">PRINT</a>
+<br/><a href="#PRINT">PRINT USING</a>
+<br/><a href="#PRINT">WRITE</a>
+<br/><a href="#RENAME">RENAME</a>
+<br/><a href="#RMDIR">RMDIR</a>
+<hr/>
+<h3><a name="OPEN"></a>OPEN</h3>
+<b>Syntax</b>
+Open filename$ FOR APPEND/INPUT/OUTPUT AS #filenum<br/>
+Opens a text file for reading (INPUT) or writing (APPEND, OUTPUT). APPEND
+adds to the end of the file. Binary files are not currently supported.
+Example:
+<pre>Open "log.txt" for output as #1
+print #1, "This will be written to file log.txt"
+close #1
+</pre>
+<hr/>
+<h3><a name="CLOSE"></a>CLOSE</h3>
+<b>Syntax</b>
+CLOSE [#filenum]<br/>
+Example:
+<pre>print "Content-type: text/plain"
+print
+REM ---- Show the file identified by fn$ where fn is passed as part of the 
+REM query string or as an input field on a form.
+REM Example URL:  cgibasic.exe/showfile.b?fn=myfile.txt
+open fn$ for input as #1
+if err <> 0 then print "File "+fn$+" not found!" : end
+100 line input #1, s$
+print s$
+if eof(1) = 0 then goto 100
+close</pre>
+CLOSE by itself closes all open files. If followed by a # and file number
+then it closes just that file.
+<hr/>
+<h3><a name="CURDIR"></a>CURDIR$</h3>
+<b>Syntax</b>
+$ = CURDIR$<br/>
+Example:
+<pre>print "The current directory is: ";curdir$
+chdir ".."
+print "The current directory is now: ";curdir$
+</pre>
+<hr/>
+<h3><a name="LINEINPUT"></a>LINE INPUT</h3>
+<b>Syntax</b>
+LINE INPUT #filevar, varname$<br/>
+This command reads a line in a text file. To read standard delimited files,
+use LINE INPUT in conjunction with 
+<a href="#SPLIT">SPLIT</a> and <a href="#EXTRACT">EXTRACT$</a>.
+Example:
+<pre>Open "log.txt" for input as #1
+REM Read 1 line and display it
+line input #1, s$
+print s$
+close #1</pre>
+<hr/>
+<h3><a name="EOF"></a>EOF</h3>
+<b>Syntax</b>
+# = EOF(filevar)<br/>
+<br/>EOF is a function that returns a 0 if the file referred to by filevar is
+not at end of file or -1 otherwise. End of file is reached when the last line of
+a file is read via <a href=#LINEINPUT>LINE INPUT</a>.
+Example:
+<pre>Open "log.txt" for input as #1
+REM Read all lines and display it in upper case.
+100 line input #1, s$
+print ucase$(s$)
+if eof(1) = 0 then goto 100
+close #1</pre>
+<hr/>
+
+<h3><a name="APPEND"></a>APPEND</h3>
+<b>Syntax</b>
+APPEND filename$, text$ [;]<br/>
+<br/>Append adds a line of text to the end of a file. Unless a semi-colon
+is at the end of the command, text$ is on a line by itself, otherwise the
+next append operation on the file adds text$ starting where the last append 
+left off.
+Example:
+<pre>APPEND "visitor.log",date$ + ": "+ remote_host$
+REM The above does the same thing as
+OPEN "visitor.log" for APPEND AS #1
+PRINT #1, date$ + ": "+ remote_host$
+CLOSE #1
+</pre>
+<hr/>
+
+<h3><a name="FILEEXISTS"></a>FILEEXISTS</h3>
+<b>Syntax</b>
+# = fileexists( filename$ )<br/>
+<br/>Returns -1 if file exists, or 0 otherwize.
+Example:
+<pre>if fileexists("test.log") then ? "test.log file exists"
+</pre>
+<hr/>
+
+<h3><a name="FILESIZE"></a>FILESIZE</h3>
+<b>Syntax</b>
+# = filesize( filename$ )<br/>
+<br/>Returns the number of bytes in the file named filename$, returns -1 if
+the file does not exist.
+Example:
+<pre>n = filesize("test.log")
+if n = -1 then print "test.log does not exist." : end
+if n = 0 then print "test.log is empty" else print "test.log is",n," bytes"
+</pre>
+<hr/>
+
+<h3><a name="FILEISLEGAL"></a>FILEISLEGAL</h3>
+<b>Syntax</b>
+# = FileIsLegal( filename$ )<br/>
+<br/>Returns TRUE (-1) if the passed filename$ is a legal file name,
+otherwise it returns 0.
+Example:
+<pre>if not(FileIsLegal(fn$)) then ? "Please enter a valid filename."
+</pre>
+<hr/>
+
+<h3><a name="FILEISFOLDER"></a>FILEISFOLDER</h3>
+<b>Syntax</b>
+# = FileIsFolder( filename$ )<br/>
+<br/>Returns TRUE (-1) if the passed filename$ is a folder (directory),
+otherwise it returns 0.
+Example:
+<pre>if not(FileIsFolder(dirname$)) then ? "Please enter a directory name."
+</pre>
+<hr/>
+
+<h3><a name="FILEISREADABLE"></a>FILEISREADABLE</h3>
+<b>Syntax</b>
+# = FileIsReadable( filename$ )<br/>
+<br/>Returns TRUE (-1) if the passed filename$ is readable,
+otherwise it returns 0.
+Example:
+<pre>if not(FileIsReadable(fn$)) then ? "Can't read file:";fn$
+</pre>
+<hr/>
+
+<h3><a name="FILEISEXECUTABLE"></a>FILEISEXECUTABLE</h3>
+<b>Syntax</b>
+# = FileIsExecutable( filename$ )<br/>
+<br/>Returns TRUE (-1) if the passed filename$ is an executable program,
+otherwise it returns 0.
+Example:
+<pre>if not(FileIsExecutable(fn$)) then ? "Can't find executable ";fn$
+</pre>
+<hr/>
+
+<h3><a name="FILEISPROGRAM"></a>FILEISPROGRAM</h3>
+<b>Syntax</b>
+# = FileIsProgram( filename$ )<br/>
+<br/>Returns TRUE (-1) if the passed filename$ is a program,
+otherwise it returns 0.  It searches the PATH for the program.
+Example:
+<pre>if FileIsProgram(fn$) then ? "Please enter a non-program file."
+</pre>
+<hr/>
+
+<h3><a name="FILEISWRITEABLE"></a>FILEISWRITEABLE</h3>
+<b>Syntax</b>
+# = FileIsWriteable( filename$ )<br/>
+<br/>Returns TRUE (-1) if the passed filename$ is writeable,
+otherwise it returns 0.
+Example:
+<pre>if not(FileIsWriteable(fn$)) then ? "Can't write to file:";fn$
+</pre>
+<hr/>
+
+<h3><a name="FILETIMESTAMP"></a>FILETIMESTAMP</h3>
+<b>Syntax</b>
+n = filetimestamp( filename$ )<br/>
+<br/>Returns a date variable representing the last modification date 
+of filename$.
+Example:
+<pre>n = filetimestamp("test.log")
+print "test.log was lasted changed on:";formatdate$(n,"mm/dd/yyyy")
+rem print files in current directory
+n=files("*","a")
+for j = 1 to n
+   print a$(j),filesize(a$(j)),formatdate$(filetimestamp(a$(j)),"mm/dd/yyyy")
+next
+</pre>
+<hr/>
+
+<h3><a name="FREEFILE"></a>FREEFILE</h3>
+<b>Syntax</b>
+# = freefile
+<br/>Returns the next available open file # for use with the OPEN command.
+Example:
+<pre>n = freefile
+open "myfile" for input as n
+</pre>
+<hr/>
+
+<h3><a name="KILL"></a>KILL</h3>
+<b>Syntax</b>
+KILL filename$<br/>
+<br/>Deletes the file named filename$
+Example:
+<pre>kill "test.txt"
+</pre>
+<hr/>
+<h3><a name="RENAME"></a>RENAME</h3>
+<b>Syntax</b>
+RENAME oldfilename$, newfilename$<br/>
+<br/>Renames a file from oldfilename$ to newfilename$
+Example:
+<pre>rename "test.txt", "test2.txt"
+</pre>
+<hr/>
+
+<h3><a name="LOF"></a>LOF</h3>
+<b>Syntax</b>
+# = lof( filenumber )<br/>
+<br/>Returns the number of bytes in the file associated with filenumber.
+Example:
+<pre>open "c:\autoexec.bat" for input as #2
+PRINT "Size of file is ",lof(2)
+close
+</pre>
+<hr/>
+
+<h3><a name="FILES"></a>FILES</h3>
+<b>Syntax</b>
+#=FILES(filespec$,arrayname$)<br/>
+<br/>Creates an array of file names in variable arrayname$
+matching filespec$ and returns the # of files found. If filespec$ is
+"", then it matches all files.
+Example:
+<pre>n=files("*.b","barray")
+? n$ + " B Files"
+for j = 1 to n
+   ? j,barray$(j),"&lt;BR&gt;"
+next
+</pre>
+<hr/>
+
+<h3><a name="CHDIR"></a>CHDIR</h3>
+<b>Syntax</b>
+CHDIR dirname$
+<br/>Changes current directory to dirname$
+Example:
+<pre>mkdir "temp"
+chdir "temp"
+</pre>
+<hr/>
+<h3><a name="MKDIR"></a>MKDIR</h3>
+<b>Syntax</b>
+MKDIR dirname$
+<br/>Creates a directory named dirname$
+Example:
+<pre>mkdir "temp"
+</pre>
+<hr/>
+<h3><a name="RMDIR"></a>RMDIR</h3>
+<b>Syntax</b>
+RMDIR dirname$
+<br/>Removes a directory named dirname$
+Example:
+<pre>rmdir "temp"
+</pre>
+
+<hr/><h2>
+<a name="DATABASExCOMMANDS"></a>SQL built-ins and Database Commands via ODBC</h2>
+<a href="#SQLBUILTIN">SQL statements - SELECT,INSERT,UPDATE,DELETE,CREATE TABLE, ...</a>
+<br/><a href="#DBFOR">DBFOR and DBNEXT</a>
+<br/><a href="#DBOPEN">DBOPEN [fn$] - Open or create Sqlite database</a>
+<br/><a href="#DBCLOSE">DBCLOSE - close Sqlite database</a>
+<br/><a href="#DBEXEC">DBEXEC - run the sql statement in a string variable/constant/expression</a>
+<br/> <b>ODBC Commands</b>
+<br/><a href="#SQLCOLUMNS">SQLCOLUMNS</a>
+<br/><a href="#SQLCONNECT">SQLCONNECT</a>
+<br/><a href="#SQLDISCONNECT">SQLDISCONNECT</a>
+<br/><a href="#SQLEXEC">SQLEXEC</a>
+<br/><a href="#SQLTABLES">SQLTABLES</a>
+<hr/>
+<h3>
+<a name="SQLBUILTIN"></a>SQL built-ins</h3>
+WebBasic has built-in support for all SQL commands based on the <a href=http://www.sqlite.org>Sqlite</a> database. 
+All WebBasic string and numeric functions are supported in SQL statements,ie. select dollar$(23.4) .
+<br/><b>Syntax</b>
+Enter the SQL statement on ONE line. To use WebBasic variables in statements, precede the variable name
+with a colon. 
+<br/>
+The SELECT statement not part of a DBFOR statement creates an array of variables corresponding and named after the columns 
+selected in the SELECT statement. 
+The index of the array starts at 1. A variable named <I>sqlrowcount</i> holds the number of rows affected 
+by the last SELECT,UPDATE, OR DELETE statement. 
+Note: because there is a limit on the number of variable created by WebBasic, if you query returns more than 20
+rows or you have more than 10 columns, you should use the <a href="#DBFOR">DBFOR</a> command to 
+iterate through your SELECT results. 
+<br/>Example- <br/><pre>
+ContentTypeHTML
+create table dan (x int)
+for j = 1 to 10
+  insert into dan values (:j)
+next
+dbfor rec in select * from dan order by 1 desc
+  ?  rec.x;"&lt;BR&gt;"
+dbnext
+select sum(x) as thesum,avg(x) as theavg from dan
+REM NOTE: a SELECT by itself creates variable arrays for each row returned starting with index 1
+REM       and SQLROWCOUNT holds the # of rows returned.
+? thesum(1) ,theavg(1)
+</pre>
+<hr/>
+<h3>
+<a name="DBFOR"></a>DBFOR and DBNEXT</h3>
+<b>Syntax:</b>
+   DBFOR <i>recordvariable</i> IN <i>selectstatement</i>
+<br/>
+The DBFOR command is used to iterate through a record set produced by a SQL SELECT statement.
+The SELECT statement can be a string also.
+The block of code starts on the line after the
+for and until the required DBNEXT command. Selected columns are referenced through the <i>recordvariable</i> 
+followed by a period and then the column name.
+Example:
+<pre>
+create table dan (x int)
+for j = 1 to 10
+  insert into dan values (:j)
+next
+dbfor rec in select * from dan order by 1 desc
+  ?  rec.x;"&lt;BR&gt;"
+dbnext
+sql$="select * from dan order by 1"
+dbfor rec in sql$
+  ?  rec.x;"&lt;BR&gt;"
+dbnext
+</pre>
+<P>
+<h3>
+<a name="DBOPEN"></a>DBOPEN [fn$]</h3>
+<b>Syntax:</b>
+   dbopen - open memory database
+<br/>dbopen filename$ - open a sqlite database
+<hr/>
+<P>
+<h3>
+<a name="DBCLOSE"></a>DBCLOSE</h3>
+<b>Syntax:</b>
+   dbclose - close any open sqlite databases
+<hr/>
+<P>
+<h3>
+<a name="DBEXEC"></a>DBEXEC sql$</h3>
+<b>Syntax:</b>
+   dbexec sql$ - run the sql statement contained in sql$ variable. 
+<br/>Example:
+<pre>
+sqlexec "create table invoice(invoiceid int, invoicedt date, custid number)"
+s$="insert into invoice values(1,'2007-11-22',22)"
+sqlexec s$
+</pre>
+<hr/>
+<P>
+<STRONG>ODBC COMMANDS- NOTE- The following commands only work with ODBC connections.</STRONG>
+<h3>
+<a name="SQLCOLUMNS"></a>SQLCOLUMNS</h3>
+<b>Syntax</b>
+SqlColumns owner$,tablename$<br/>
+Brings back column information for the table identified by 
+owner$ and tablename$.  The information about columns is stored in array
+variables and are populated as follows:
+<TABLE border=1>
+<tr><TH>Variable Name<TH>Description
+<tr><td>sqlfieldname$<td>array variable holding column name
+<tr><td>sqlfielddatatype$<td>"C"-character, "N"-numeric, "D"-date, "T"-time,
+"TD"-time and date, "B"-bit, "L"-long binary
+<tr><td>sqlfieldtype$<td>this type is the native type, ie. CHAR, NUMBER
+<tr><td>sqlfieldprec<td>precision or length of column
+<tr><td>sqlfieldscale<td>scale of column
+<tr><td>sqlfieldnull<td>1-nulls allowed, 0-not null
+<tr><td>sqlfieldwidth<td>width of column for display purposes.
+<tr><td>sqlfieldcomment$<td>column comment
+<tr><td>sqlfieldcount<td># of columns found</td></tr>
+</TABLE>
+See also <a href="#SQLTABLES">SQLTABLES</a>.
+Example: See SQLCONNECT.
+   
+<h3><a name="SQLCONNECT"></a>SQLCONNECT</h3>
+<b>Syntax</b>
+SqlConnect connect$<br/>
+Opens an ODBC connection to a database. The connect$ string consists of one
+or more of the following:
+<UL>
+<LI> -Sdata source name
+<LI> -Uuser name
+<LI> -Ppassword
+<LI> -Hhostname (Sql Server)
+<LI> -duse database name (Sql Server)
+<LI> -tquery timeout 
+<LI> -llogin timeout
+<LI> -Rmaximum rows on select statements (ex. -R100)
+</UL>
+After a successful connection, sets variable sqlservername$ as the name of
+the server returned from ODBC.
+Example:
+<pre>
+rem Connect to Microsoft Access via ODBC
+sqlconnect "-Saccess"
+sqlexec "select * from prospect where prospectid&lt;100 order by prospectid"
+sqldisconnect
+print "Number of Prospects : ", sqlrowcount
+for j=1 to sqlrowcount
+  print "ID:";prospectid$(j),"Company:";company$(j)
+next
+REM --
+REM -- Connect to Oracle and show tables
+contenttypehtml
+sqlconnect "-SOracle -Usystem -Pmanager"
+sqltables "","","tv"
+? "&lt;table border=1&gt;"
+for j=1 to sqltablecount
+  print "&lt;TR&gt;&lt;TD&gt;";sqltableowner$(j)
+  print "&lt;TD&gt;";sqltablename$(j)
+  print "&lt;TD&gt;";sqltabletype$(j)
+next
+? "&lt;/table&gt;"
+REM show column names of my_table
+sqlcolumns "","my_table"
+? "&lt;BR&gt;&lt;PRE&gt;"
+print "Column Names for my_table"
+print string$("-",40)
+for j= 1 to sqlfieldcount
+  print j,sqlfieldname$(j),sqlfieldtype$(j)
+next
+? "&lt;/PRE&gt;"
+sqldisconnect
+</pre>
+
+<h3><a name="SQLDISCONNECT"></a>SQLDISCONNECT</h3>
+<b>Syntax</b>
+SqlDisconnect<br/>
+Closes the open ODBC connection to a database.
+<br/>Example:
+<pre>
+ContentTypeHTML
+? "&lt;HTML&gt;&lt;BODY&gt;"
+rem connect to access database and show prospects
+sqlconnect "-Saccess"
+sqlexec "select * from prospect where prospectid&lt;100 order by Company"
+sqldisconnect
+? "&lt;TABLE border=1&gt;"
+print "&lt;TH&gt;#&lt;TH&gt;ID Name&lt;TH&gt;Company&lt;TH&gt;Phone"
+for j=1 to sqlrowcount
+  ? "&lt;TR&gt;&lt;TD&gt;";j;"&lt;TD&gt;";prospectid$(j);"&lt;TD&gt;";Company$(j)
+  ? "&lt;TD&gt;";phonenumber$(j);"&lt;/TR&gt;"
+next
+? "&lt;/TABLE&gt;"
+? "&lt;/BODY&gt;&lt;/HTML&gt;"
+</pre>
+
+<h3><a name="SQLEXEC"></a>SQLEXEC</h3>
+<b>Syntax</b>
+SqlExec sql$<br/>
+Executes a SQL statement (sql$)and sets number of rows affected in variable
+<I>sqlrowcount</i>. 
+You must use SqlConnect before executing SQL statements. 
+Any valid SQL statement is allowed and
+executed via the ODBC connection established by SqlConnect. Typical SQL 
+statements are: SELECT, DELETE, INSERT, and UPDATE. <P>
+The SELECT statement also creates an array of variables corresponding and named
+after the columns selected in the SELECT statement.  The index of the array 
+starts at 1. A variable named <I>sqlrowcount</I> holds the number of rows
+affected by the last SQL statement. If a SELECT SQL statement is issued, 
+two additional variables are created that holds the number of fields(columns)
+and their names. Variable <I>sqlfieldcount</I> holds the number of fields
+in the last SELECT, and <I>sqlfieldname</I> is an array holding the field names.
+Note: because there is a limit on the number of variable created by WebBasic,
+you should either limit your query by using an appropriate WHERE clause in the
+SELECT statement, or use the DIM statement to declare the array variables
+created by the SELECT statement (ex. DIM firstname$(100)).
+<P>Two additional variables are set that identifies the error that may have 
+occurred: sqlerrcode and sqlerrmsg$.
+<br/>Example: See example in SqlDisconnect.
+<hr/>
+
+<h3>
+<a name="SQLTABLES"></a>SQLTABLES</h3>
+<b>Syntax</b>
+SqlTables owner$,tablename$, tabletype$<br/>
+Brings back a list of tables matching owner$, tablename$, and tabletype$. 
+tabletype$ should be any combination of letters "T"-table, "V"-view,
+"S"-synonym, "A"-alias, "C"-system catalog. So to bring back a list of tables
+and views for owner "BOB", use <I>sqltables "BOB","","TV"</I>. The table list
+consisted of array variables populated as follows:
+<TABLE border=1>
+<tr><TH>Variable Name<TH>Description
+<tr><td>sqltableowner$<td>array variable holding owner name
+<tr><td>sqltablename$<td>array variable holding table or view name
+<tr><td>sqltabletype$<td>value of "TABLE","VIEW","SYNONYM"
+<tr><td>sqltablecount<td># of tables found</td></tr>
+</TABLE>
+See also <a href="#SQLCOLUMNS">SQLCOLUMNS</a>.
+Example: See SQLCONNECT.
+   
+
+<hr/> <h2>
+<a name="STRINGxCOMMANDS"></a>String Commands</h2>
+<a href="#CARDINAL">CARDINAL$</a>
+<br/><a href="#CENTER">CENTER$</a>
+<br/><a href="#CHR">CHR$</a>
+<br/><a href="#COMMAND">COMMAND$</a>
+<br/><a href="#CRUNCH">CRUNCH$</a>
+<br/><a href="#DATE">DATE$</a>
+<br/><a href="#DOLLAR">DOLLAR$</a>
+<br/><a href="#DOUBLEQUOTE">DOUBLEQUOTE$</a>
+<br/><a href="#ENCLOSE">ENCLOSE$</a>
+<br/><a href="#EXTRACT">EXTRACT$</a>
+<br/><a href="#HEX">HEX$</a>
+<br/><a href="#INITCAP">INITCAP$</a>
+<br/><a href="#LEFT">LEFT$</a>
+<br/><a href="#LCASE">LCASE$</a>
+<br/><a href="#LTRIM">LTRIM$</a>
+<br/><a href="#LPAD">LPAD$</a>
+<br/><a href="#MID">MID$</a>
+<br/><a href="#OCT">OCT$</a>
+<br/><a href="#ORDINAL">ORDINAL$</a>
+<br/><a href="#REPLACE">REPLACE$</a>
+<br/><a href="#REVERSE">REVERSE$</a>
+<br/><a href="#RIGHT">RIGHT$</a>
+<br/><a href="#ROMAN">ROMAN$</a>
+<br/><a href="#RPAD">RPAD$</a>
+<br/><a href="#RTRIM">RTRIM$</a>
+<br/><a href="#SOUNDEX">SOUNDEX$</a>
+<br/><a href="#STR">STR$</a>
+<br/><a href="#STRING">STRING$</a>
+<br/><a href="#SPACE">SPACE$</a>
+<br/><a href="#TIME">TIME$</a>
+<br/><a href="#TRIM">TRIM$</a>
+<br/><a href="#UCASE">UCASE$</a>
+<br/><a href="#VALUEOF">VALUEOF$</a>
+<br/> These return a number
+<br/><a href="#ASC">ASC</a>
+<br/><a href="#INSTR">INSTR</a>
+<br/><a href="#LEN">LEN</a>
+<br/><a href="#MATCH">MATCH</a>
+<br/><a href="#SIMILAR">SIMILAR</a>
+<hr/>
+
+<h3>
+<a name="CARDINAL"></a>CARDINAL$</h3>
+<b>Syntax</b>
+$ = Cardinal$(#)<br/>
+Returns a whole number spelled out in English. 
+See also <a href="#ORDINAL">ORDINAL$</a>.
+Example:
+<pre>n=101
+   print n,Cardinal$(n)
+REM returns 101   one hundred and one
+</pre>
+<hr/>
+
+<h3>
+<a name="CENTER"></a>CENTER$</h3>
+<b>Syntax</b>
+$ = Center$(S$,len[,c$])<br/>
+Centers string <I>S$</I> in a string <I>len</I> character long padding spaces, 
+or <I>c$</I> if supplied.
+Example:
+<pre>
+Print Center$("I Love You",70)
+Print Center$("Do You Love Me?",70)
+</pre>
+<hr/>
+
+<h3>
+<a name="CHR"></a>CHR$</h3>
+<b>Syntax</b>
+$ = Chr$(ASCII)<br/>
+Returns a string one character long whose ASCII value is ASCII.
+Example:
+<pre>A$ = Chr$(65)</pre>
+<hr/>
+
+<h3><a name="COMMAND"></a>COMMAND$</h3>
+<b>Syntax</b>$ = command$(n)
+Returns the nth command line argument as a string
+Example:<pre>
+for j = 1 to 10
+   if command$(j) <> "" then print j, command$(j)
+next
+</pre>
+<hr/>
+
+<h3>
+<a name="CRUNCH"></a>CRUNCH$</h3>
+<b>Syntax</b>
+$ = Crunch$(s$,c$)<br/>
+Replaces multiple occurences of c$ with one c$. Useful in replacing multiple spaces with one space.
+Example:
+<pre>A$ = trim$(crunch$("  this   is   a  test  "," "))</pre>
+<hr/>
+
+<h3>
+<a name="DATE"></a>DATE$</h3>
+<b>Syntax</b>
+$ = date$<br/>
+Returns today's date as a string in the format of MM-DD-YYYY.
+Example:
+<pre>print date$,time$</pre>
+<hr/>
+
+<h3>
+<a name="DOLLAR"></a>DOLLAR$</h3>
+<b>Syntax</b>
+$ = dollar$(num)<br/>
+Returns the value of num as a string formatted with a dollar sign, commas, and pennies.
+1234.56 would return as $1,234.56
+Example:
+<pre>print dollar$(total)</pre>
+<hr/>
+
+<h3>
+<a name="DOUBLEQUOTE"></a>DOUBLEQUOTE$</h3>
+<b>Syntax</b>
+$ = doublequote(s$)<br/>
+Returns a string with a double-quote added to the beginning and end of s$. 
+It is the same as: s$ = chr$(34) + s$ + chr$(34) or s$ = quote$ + s$ + quote$.
+Quote$ is a predefined constant for chr$(34)- the " character.
+Example:
+<pre>print "&lt;bgcolor=" + doublequote$("#ffff") + "&gt;"</pre>
+<hr/>
+
+<h3>
+<a name="ENCLOSE"></a>ENCLOSE$</h3>
+<b>Syntax</b>
+$ = enclose(s$,c$)<br/>
+Returns a string with c$ added to the beginning and end of s$. 
+It is the same as: s$ = c$ + s$ + c$.
+Example:
+<pre>sql$="insert into employee (id,name) values ("
+sql$ = sql$ + id$ + "," + enclose$(name$,"'") + ")"
+</pre>
+<hr/>
+
+<h3>
+<a name="EXTRACT"></a>EXTRACT$</h3>
+<b>Syntax</b>
+$ = Extract$(dataline$,fieldnum[,delimiter$])<br/>
+Reads a standard delimited string dataline$ and returns field # fieldnum 
+delimited by a comma, or a character in delimeter$ if specified. 
+Double quotes are removed
+from a field if enclosed by them.  Field numbers start at 1. 
+NOTE: Fields are trimmed of spaces unless the space character is a delimiter
+character.
+Example:
+<pre>data$ = "Hello,Bob,1,2"
+for j = 1 to 4
+  print extract$(data$,j)
+next
+data$ = replace$(data$,",","|")
+data$ = "Hi;" + data$
+for j = 1 to 5
+  print extract$(data$,j,"|;")
+next
+</pre>
+<hr/>
+
+<h3>
+<a name="HEX"></a>HEX$</h3>
+<b>Syntax</b>
+$ = Hex$(Num)<br/>
+Returns the string representation of a number in hexadecimal
+form. The number is changed to an integer for the conversion.
+Example:
+<pre>B$ = Hex$(32)</pre>
+<hr/>
+
+<h3>
+<a name="INITCAP"></a>INITCAP$</h3>
+<b>Syntax</b>
+$ = Initcap$(Str$)<br/>
+Returns string Str$ with the first letters of each word capitalized
+and any other letter in small case.
+Example:
+<pre>PRINT initcap$(name$)</pre>
+<hr/>
+
+<h3>
+<a name="LEFT"></a>LEFT$</h3>
+<b>Syntax</b>
+$ = Left$(S$, Length)<br/>
+Returns a string made up of the left Length characters in S$.
+Example:
+<pre>B$ = Left$(A$, 3)</pre>
+<hr/>
+
+<h3>
+<a name="LCASE"></a>LCASE$</h3>
+<b>Syntax</b>
+$ = LCase$(S$)<br/>
+Returns S$ in lowercase letters.
+Example:
+<pre>B$ = LCase$(A$)</pre>
+<hr/>
+
+<h3>
+<a name="LPAD"></a>LPAD$</h3>
+<b>Syntax</b>
+$ = LPad$(S$,len[,c$])<br/>
+Left pads string <I>S$</I> to <I>len</I> character long with spaces, 
+or <I>c$</I> if supplied.
+Example:
+<pre>
+Print LPad$("I Love You",70)
+Print LPad$("Do You Love Me?",70)
+</pre>
+<hr/>
+
+<h3>
+<a name="LTRIM"></a>LTRIM$</h3>
+<b>Syntax</b>
+$ = LTrim$(S$)<br/>
+Returns S$ after removing spaces from the beginning of the string. 
+Example:
+<pre>B$ = LTrim$(A$)</pre>
+<hr/>
+
+<h3>
+<a name="MID$"></a>MID$</h3>
+<b>Syntax</b>
+$ = Mid$(S$, Start[, Length])<br/>
+Returns a string extracted from S$ starting at the 1-based
+index Start for Length characters. If Length is omitted, the rest of
+the string from Start is returned.
+Example:
+<pre>B$ = Mid$(A$, 1, 3)</pre>
+<hr/>
+
+<h3>
+<a name="OCT"></a>OCT$</h3>
+<b>Syntax</b>
+$ = Oct$(Num)<br/>
+Returns the string representation of a number in octal form.
+The number is changed to an integer for the conversion.
+Example:
+<pre>B$ = Oct$(32)</pre>
+<hr/>
+
+
+<h3>
+<a name="ORDINAL"></a>ORDINAL$</h3>
+<b>Syntax</b>
+$ = Ordinal$(#)<br/>
+Returns a ordinal number spelled out in English.  
+See also <a href="#CARDINAL">CARDINAL$</a>.
+Example:
+<pre>for n=1 to 5
+   print n,ordinal$(n)
+next
+REM returns 1  first
+REM         2  second
+REM         3  third
+REM         4  fourth
+REM         5  fifth
+</pre>
+<hr/>
+
+<h3>
+<a name="REPLACE"></a>REPLACE$</h3>
+<b>Syntax</b>
+$ = REPLACE$(S$, old$, new$ [,n])<br/>
+Returns string S$ with old$ replaced with new$. Every occurence of old$
+is replaced with new$ unless limited with a 4th argument of n.
+Example:
+<pre>REM replace dog with cat
+s$ = Replace$(s$, "dog", "cat")
+REM Replace the first occurence of ( with [
+s$ = replace$(s$,"(","[",1)</pre>
+<hr/>
+
+<h3>
+<a name="REVERSE"></a>REVERSE$</h3>
+<b>Syntax</b>
+$ = REVERSE$(S$)<br/>
+Returns string S$ in reverse order, ie. reverse$("hello") returns "olleh".
+Example:
+<pre>REM reverse s
+s$ = Reverse$(s$)</pre>
+<hr/>
+
+<h3>
+<a name="RIGHT"></a>RIGHT$</h3>
+<b>Syntax</b>
+$ = Right$(S$, Length)<br/>
+Returns a string made up of the right Length characters in S$.
+Example:
+<pre>B$ = Right$(A$, 3)</pre>
+<hr/>
+
+<h3>
+<a name="ROMAN"></a>ROMAN$</h3>
+<b>Syntax</b>
+$ = Roman$(n)<br/>
+Returns the roman numeral string for number n
+Example:
+<pre>
+for j = 1 to 20
+  print j,roman$(j)
+next
+</pre>
+<hr/>
+
+<h3>
+<a name="RPAD"></a>RPAD$</h3>
+<b>Syntax</b>
+$ = RPad$(S$,len[,c$])<br/>
+Right pads string <I>S$</I> to <I>len</I> character long with spaces, 
+or <I>c$</I> if supplied.
+Example:
+<pre>
+Print RPad$("I Love You",70)
+Print RPad$("Do You Love Me?",70)
+</pre>
+<hr/>
+
+<h3>
+<a name="RTRIM"></a>RTRIM$</h3>
+<b>Syntax</b>
+$ = RTrim$(S$)<br/>
+Returns S$ after removing any spaces off the end of the string. <br/>
+Example:
+<pre>B$ = RTrim$(A$)</pre>
+<hr/>
+
+
+<h3>
+<a name="SOUNDEX"></a>SOUNDEX$</h3>
+<b>Syntax</b>
+$ = Soundex$(s$)<br/>
+Returns the soundex value of a string.
+Example:
+<pre>if soundex$("Smith") = soundex$("smythe") then
+   print "Match found"
+endif
+</pre>
+<hr/>
+
+<h3><a name="SPACE"></a>SPACE$</h3>
+<b>Syntax</b>
+$ = Space$(Count)<br/>
+Returns a string padded with Count number of spaces.
+Example:
+<pre>A$ = Space$(32)</pre>
+<hr/>
+
+<h3>
+<a name="STR"></a>STR$</h3>
+<b>Syntax</b>
+$ = Str$(Num[, Width[, Precision]])<br/>
+Returns the string representation of a number right justified. 
+Width is the minimum of characters (default 1)
+in the return string.
+Precision is the number of characters that should appear 
+to the right of the decimal.
+Example:
+<pre>B$ = Str$(1.1, 4, 2)</pre>
+<hr/>
+
+<h3>
+<a name="STRING"></a>STRING$</h3>
+<b>Syntax</b>
+$ = String(Char$, Count#)
+Returns a string padded with Count# number of the first character
+appearing in Char$.
+Example:
+<pre>A$ = String$(".", 32)</pre>
+<hr/>
+
+<h3>
+<a name="TRIM"></a>TRIM$</h3>
+<b>Syntax</b>
+$ = TRIM$(S$)<br/>
+Returns S$ after removing leading and trailing spaces. It is the same as
+ltrim$(rtrim$(s$)).
+Example:
+<pre>B$ = trim$(line$)</pre>
+<hr/>
+
+<h3>
+<a name="TIME"></a>TIME$</h3>
+<b>Syntax</b>
+$ = time$<br/>
+Returns the current time as a string in the format of HH24:MI:SS.
+9:30 PM would return as 21:30:00.
+Example:
+<pre>print date$,time$</pre>
+<hr/>
+
+<h3>
+<a name="UCASE"></a>UCASE$</h3>
+<b>Syntax</b>
+$ = UCase$(S$)<br/>
+Returns S$ in uppercase letters.
+Example:
+<pre>B$ = UCase(A$)</pre>
+<h3>
+
+<hr/>
+<a name="VALUEOF"></a>VALUEOF$</h3>
+<b>Syntax</b>
+$ = valueof$(varname$[,index])<br/>
+Returns the string value of the variable named varname$. 
+Example:
+<pre>total1=1 : total2=10: total3 = 20: s$(5)="Cowboy"
+for j = 1 to 3
+   print valueof$("total"+j$)
+next
+print valueof$("s",5)</pre>
+<hr/>
+
+<h3>
+<a name="ASC"></a>ASC</h3>
+<b>Syntax</b>
+# = Asc(Char$)<br/>
+Returns the ASCII value of the first character in Char$.
+Example:
+<pre>C = Asc(A$)</pre>
+<hr/>
+
+<h3>
+<a name="INSTR"></a>INSTR</h3>
+<b>Syntax</b>
+# = instr([startpos,]SrcStr$, SubStr$)<br/>
+Returns the position (starting at 1) in SrcStr$ where SubStr$ starts.
+If SubStr$ is not found, returns 0.
+Example:
+<pre>p = Instr( "Where's Waldo?", "Waldo")</pre>
+<hr/>
+
+<h3>
+<a name="LEN"></a>LEN</h3>
+<b>Syntax</b>
+# = Len(S$)<br/>
+Returns the length of S$.
+Example:
+<pre>C = Len(A$)</pre>
+<hr/>
+
+<h3>
+<a name="MATCH"></a>MATCH</h3>
+<b>Syntax</b>
+# = Match(Pattern$,S$)<br/>
+Returns TRUE if the regular expression Pattern$ matches string S$.
+Example:
+<pre>REM Validate part # starts with capital letter followed by a digit
+if not(match("[A-Z][0-9]*",pno$)) then ? "Incorrect part # format"</pre>
+<hr/>
+
+<h3>
+<a name="SIMILAR"></a>SIMILAR</h3>
+<b>Syntax</b>
+# = Similar(s1$,S2$)<br/>
+Returns a number between 0 and 100 indicating how similar 2 strings are.
+The higher the number, the more similar. This function is case-insensitive.
+Example:
+<pre>
+REM Compare adjacent lines of text of similarity
+open "test.dat" for input as #1
+while not(eof(1))
+   j=j+1
+   line input #1, s$
+   if j>1 then
+     sim=similar(s$,t$)
+     if sim > highsim then highsim=sim : highj=j
+   endif 
+   t$=s$
+wend
+close
+print "Lines ";highj;" and ";highj-1;" are mostly similar, score=";highsim
+</pre>
+<hr/>
+
+<h2>
+<a name="NUMBERxCOMMANDS"></a>Numeric Functions</h2>
+Math Functions
+<br/><a href="#ABS">ABS</a>
+<br/><a href="#ATN">ATN</a>
+<br/><a href="#COS">COS</a>
+<br/><a href="#EXP">EXP</a>
+<br/><a href="#FIX">FIX</a>
+<br/><a href="#LOG">LOG</a>
+<br/><a href="#LOG10">LOG10</a>
+<br/><a href="#MAX">MAX</a>
+<br/><a href="#MIN">MIN</a>
+<br/><a href="#MOD">MOD</a>
+<br/><a href="#ODD">ODD</a>
+<br/><a href="#RND">RND</a>
+<br/><a href="#SGN">SGN</a>
+<br/><a href="#SIN">SIN</a>
+<br/><a href="#SQR">SQR</a>
+<br/><a href="#TAN">TAN</a>
+<br/><a href="#VAL">VAL</a>
+<br/>Financial Functions
+<br/><a href="#LOANPMT">LOANPMT</a>
+<br/><a href="#LOANPCT">LOANPCT</a>
+<br/><a href="#LOANTERM">LOANTERM</a>
+<br/><a href="#LOANAMT">LOANAMT</a>
+<hr/>
+
+<h3>
+<a name="ABS"></a>ABS</h3>
+<b>Syntax</b>
+# = Abs(Num)<br/>
+Returns the absolute value of a number. If the number is a
+negative, it is returned as a positive, otherwise it is simply returned.
+Example:
+<pre>C = Abs(-100)</pre>
+<hr/>
+
+<h3>
+<a name="ATN"></a>ATN</h3>
+<b>Syntax</b>
+# = ATan(Num)<br/>
+Returns the arc tangent of Num.
+Example:
+<pre>C = Tan(9)</pre>
+<hr/>
+
+<h3>
+<a name="COS"></a>COS</h3>
+<b>Syntax</b>
+# = Cos(Num)<br/>
+Returns the cosine of Num#.
+Example:
+<pre>C = Cos(9)</pre>
+<hr/>
+
+<h3>
+<a name="EXP"></a>EXP</h3>
+<b>Syntax</b>
+# = Exp(Num)<br/>
+Returns the exponential function of Num.
+Example:
+<pre>C = Exp(9)</pre>
+<hr/>
+
+<h3>
+<a name="FIX"></a>FIX</h3>
+<b>Syntax</b>
+# = FIX(Num)<br/>
+Returns the integer portion of a numeric expression
+value.
+Example:
+<pre>REM This will print 1  1
+print fix(1.7),int(1.7)
+REM This will print -1, -2
+print fix(-1.7),int(-1.7)</pre>
+<hr/>
+
+<h3>
+<a name="INT"></a>INT</h3>
+<b>Syntax</b>
+# = INT(Num)<br/>
+Returns the largest integer less than or equal to a numeric expression
+value.
+Example:
+<pre>REM This will print 1  1
+print fix(1.7),int(1.7)
+REM This will print -1, -2
+print fix(-1.7),int(-1.7)</pre>
+<hr/>
+
+<h3>
+<a name="LOG"></a>LOG</h3>
+<b>Syntax</b>
+# = Log(Num)<br/>
+Returns the natural logarithm of Num.
+Example:
+<pre>C = Log(9)</pre>
+<hr/>
+
+<h3>
+<a name="LOG10"></a>LOG10</h3>
+<b>Syntax</b>
+# = Log10(Num)<br/>
+Returns the base-10 logarithm of Num.
+Example:
+<pre>C = Log10(9)</pre>
+<hr/>
+
+<h3>
+<a name="MAX"></a>MAX(x,y)</h3>
+<b>Syntax</b>
+# = MAX(x,y)<br/>
+Returns the maximum value of x and y.
+Example:
+<pre>x = max(a,b)</pre>
+<hr/>
+
+<h3>
+<a name="MIN"></a>MIN(x,y)</h3>
+<b>Syntax</b>
+# = MIN(x,y)<br/>
+Returns the minimum value of x and y.
+Example:
+<pre>x = min(a,b)</pre>
+<hr/>
+
+<h3>
+<a name="MOD"></a>MOD(x,y)</h3>
+<b>Syntax</b>
+# = MOD(x,y)<br/>
+Returns remainder of x divided by y. Same is x % y.
+Example:
+<pre>'  Check for multiple of 10
+for n = 1 to 100 
+  if mod(n,10) = 0 then print n,"is a multiple of 10"
+  if n % 10 = 0 then print n,"is a multiple of 10"
+next</pre>
+<hr/>
+
+<h3>
+<a name="ODD"></a>ODD</h3>
+<b>Syntax</b>
+# = odd(n)<br/>
+Returns a -1 if n is an odd number, 0 otherwise
+Example:
+<pre>for j = 1 to 10
+   if odd(j) then print j," is odd"
+next</pre>
+<hr/>
+
+<h3>
+<a name="RND"></a>RND</h3>
+<b>Syntax</b>
+# = Rnd(Max) or # = Rnd<br/>
+Returns a random integer from 1 to Max if Max is supplied, or a random number
+between 0 and 1 if no arguments.
+Example:
+<pre>C = Rnd(49)  ' Generate number between 1 and 49</pre>
+<hr/>
+
+<h3>
+<a name="SGN"></a>SGN</h3>
+<b>Syntax</b>
+# = sgn(n)<br/>
+Returns a 1 if n is a positive number, -1 if negative, and 0 if zero.
+Example:
+<pre>if sgn(j) = -1 then print j," is negative"</pre>
+<hr/>
+
+<h3>
+<a name="SIN"></a>SIN</h3>
+<b>Syntax</b>
+# = Sin(Num)<br/>
+Returns the sine of Num.
+Example:
+<pre>C = Sin(9)</pre>
+<hr/>
+
+<h3>
+<a name="TAN"></a>TAN</h3>
+<b>Syntax</b>
+# = Tan(Num)<br/>
+Returns the tangent of Num.
+Example:
+<pre>C = Tan(9)</pre>
+<hr/>
+
+<h3>
+<a name="SQR"></a>SQR</h3>
+<b>Syntax</b>
+# = SQR(Num)<br/>
+Returns the square root of Num.
+Example:
+<pre>C = Sqr(9)</pre>
+<hr/>
+
+<h3>
+<a name="VAL"></a>VAL</h3>
+<b>Syntax</b>
+# = Val(Num$)<br/>
+Returns the numerical value of a string.
+Example:
+<pre>j = Val("-20")</pre>
+<hr/>
+
+<h3>
+<a name="LOANPMT"></a>LOANPMT</h3>
+<b>Syntax</b>
+# = loanpmt(loanamt,pctrate,mths)<br/>
+Returns the monthly payment for the percentage rate, loan amount, 
+and # of months in loan.
+Example:
+<pre>pmt = loanpmt(100000,6.5,180)</pre>
+<hr/>
+
+<h3>
+<a name="LOANAMT"></a>LOANAMT</h3>
+<b>Syntax</b>
+# = loanamt(pctrate,payment,mths)<br/>
+Returns the loan amount for the percentage rate, payment amount, 
+and # of months in loan.
+Example:
+<pre>amt = loanamt(6.5,800,180)</pre>
+<hr/>
+
+<h3>
+<a name="LOANPCT"></a>LOANPCT</h3>
+<b>Syntax</b>
+# = loanpct(loanamt,pmt,mths)<br/>
+Returns the annual percentage rate for a loan based on the loan amount,
+payment amount, and # of months in loan.
+Example:
+<pre>pct = loanpct(100000,800,180)</pre>
+<hr/>
+
+<h3>
+<a name="LOANTERM"></a>LOANTERM</h3>
+<b>Syntax</b>
+# = loanterm(loanamt,pmt,pctrate)<br/>
+Returns the number of months in a loan based on the loan amount,
+payment amount, and percentage rate.
+Example:
+<pre>mths = loanterm(100000,800,6.5)</pre>
+<hr/>
+
+<h2>
+<a name="DATExCOMMANDS"></a>Date and Time Commands and Functions</h2>
+All Date commands are fully year 2000 compliant.
+<hr/>
+<a href="#CDATE">CDATE</a>
+<br/><a href="#CTIME">CTIME</a>
+<br/><a href="#FORMATDATE">FORMATDATE$</a>
+<br/><a href="#FORMATTIME">FORMATTIME$</a>
+<br/><a href="#NOW">NOW</a>
+<br/><a href="#WEEKDAY">WEEKDAY</a>
+<hr/>
+
+<h3>
+<a name="CDATE"></a>CDATE</h3>
+<b>Syntax</b>
+# = CDate(datestr$)<br/>
+Returns a number representing the date string datestr$. The datestr$ 
+argument can be in many formats.  The function looks for year, month, day
+first, then month, day, year, then day, month, year. The month portion 
+may be spelled out. Example: n=cdate("Jan 1, 1999").
+Example:
+<pre>PRINT "Here are some dates:"
+somedate$ = "1998/12/25"
+dt=cdate(somedate$)
+for j = 1 to 10
+   dt=dt+1
+   PRINT "Day",j,"is",formatdate$(dt,"mm/dd/yyyy"),"&lt;BR&gt;"
+next
+</pre>
+<hr/>
+
+<h3>
+<a name="CTIME"></a>CTIME</h3>
+<b>Syntax</b>
+# = CTime(timestr$)<br/>
+Returns a number representing the time string timestr$. Timestr$ 
+should be in HH MM SS format with optional delimters. 
+Example:
+<pre>
+tv=ctime("15:30")
+print formattime$(tv,"hh:mm:ss a")
+</pre>
+<hr/>
+
+<h3>
+<a name="FORMATDATE"></a>FORMATDATE$</h3>
+<b>Syntax</b>
+$ = FormatDate$(datevar[,fmt])<br/>
+Returns a string based on <i>fmt</i> for date variable <i>datevar</I>. 
+If fmt is not supplied, then the yyyymmdd format is used.
+The possible formats are:<br/>
+<pre>
+        cc        century 2 digits, 01-99
+        y         day of year, 1-366
+        yy        year 2 digits, 00-99
+        yyyy      year 4 digits, 100-9999
+        m         month, 1-12
+        mm        month, 01-12
+        mmm       month, 3 letters
+        mmmm      month, full name
+        MMM       month, 3 letters, upper case
+        MMMM      month, full name, upper case
+        d         day, 1-31
+        dd        day, 01-31
+        ddd       day of week, Sun-Sat
+        dddd      day of week, Sunday-Saturday
+        DDD       day of week, SUN-SAT
+        DDDD      day of week, SUNDAY-SATURDAY
+        w         day of week, 1-7 (1=Sunday)
+        ww        week of year, 1-53
+        q         year quarter, 1-4
+        \x        literal character x
+        other     literal character
+</pre>
+Example:
+<pre>PRINT "Today is " + formatdate$(now,"mmmm dd, yyyy")
+</pre>
+<hr/>
+
+<h3>
+<a name="FORMATTIME"></a>FORMATTIME$</h3>
+<b>Syntax</b>
+$ = FormatTime$(datevar,fmt)<br/>
+Returns a string based on fmt for date/time variable datevar. The possible formats
+are:<br/>    
+<pre>
+        h         hour, 0-23
+        hh        hour, 00-23
+        m         minute, 0-59
+        mm        minute, 00-59
+        s         second, 0-59
+        ss        second, 00-59
+        c         centisecond, 0-99
+        cc        centisecond, 00-99
+        a         a/p indicator - use 12-hour clock
+        aa        am/pm indicator - use 12-hour clock
+        A         A/P indicator - use 12-hour clock
+        AA        AM/PM indicator - use 12-hour clock
+        \x        literal character x
+        other     literal character
+</pre>
+Example:
+<pre>PRINT "Today is " + formatdate$(now,"mmmm dd, yyyy")
+PRINT "The current time is " + formattime$(now,"hh:mm:ss a")
+</pre>
+<hr/>
+
+<h3>
+<a name="NOW"></a>NOW</h3>
+<b>Syntax</b>
+# = Now<br/>
+Returns a number representing today's date and time.
+Example:
+<pre>
+PRINT "Now is " + formatdate$(now,"dddd mm/dd/yyyy"),formattime$(now,"hh:mm:ss a")
+</pre>
+<hr/>
+
+<h3>
+<a name="WEEKDAY"></a>WEEKDAY</h3>
+<b>Syntax</b>
+# = Weekday(dtvar)<br/>
+Returns a number 1-7 (Sunday-Saturday) for the day of the week
+of date <I>datevar</I>. 
+Example:
+<pre>
+nums$(1)="first" : nums$(2)="second" : nums$(3)="third" 
+nums$(4)="fourth" : nums$(5)="fifth" : nums$(6)="sixth":nums$(7)="seventh" 
+PRINT "Today is the " + nums$(weekday(now)) + " day of the week."
+</pre>
+<hr/>
+
+<h2>
+<a name="GRAPHICSxCOMMANDS"></a>
+Graphics Commands</h2>
+These commands are used to create graphics.  Many of the old QBasic commands
+are supported, however, the output is in GIF format directed to either a file 
+or standard output.
+<br/><a href="#COLORTABLE">COLOR TABLE</a>
+<br/><a href="#COLOR">COLOR</a>
+<br/><a href="#CIRCLE">CIRCLE</a>
+<br/><a href="#DRAW">DRAW</a>
+<br/><a href="#IMAGE">IMAGE</a>
+<br/><a href="#LINE">LINE</a>
+<br/><a href="#LOCATE">LOCATE</a>
+<br/><a href="#PAINT">PAINT</a>
+<br/><a href="#PSET">PSET</a>
+<br/><a href="#RGB">RGB</a>
+<br/><a href="#SCREEN">SCREEN</a>
+<hr/>
+
+<h3>
+<a name="COLORTABLE"></a>COLOR TABLE</h3>
+Here are the color numbers used in graphics commands.
+<TABLE BORDER=1>
+<tr><TH>Color #<TH>Color
+<tr><td>0<td>Black
+<tr><td>1<td>Blue
+<tr><td>2<td>Green
+<tr><td>3<td>Cyan
+<tr><td>4<td>Red
+<tr><td>5<td>Purple
+<tr><td>6<td>Brown
+<tr><td>7<td>White
+<tr><td>8<td>Gray
+<tr><td>9<td>Light Gray
+<tr><td>10<td>Light Green
+<tr><td>11<td>Light Cyan
+<tr><td>12<td>Light Red
+<tr><td>13<td>Light Purple
+<tr><td>14<td>Yellow
+<tr><td>15<td>Bright White
+</TABLE>
+<hr/>
+
+<h3>
+<a name="CIRCLE"></a>CIRCLE</h3>
+<b>Syntax</b>
+CIRCLE (x,y), radius, [,color][,start[,end]] [,aspect]<br/>
+Draws a circle centered at (x,y) of radius.
+<pre>
+ STEP       Specifies that coordinates are relative to the current
+            graphics cursor position.
+ (x ,y )    The coordinates for the center of the circle or ellipse.
+ radius     The radius of the circle or ellipse.
+ color      A color attribute that sets the circle's color.
+ start      The starting angle for the arc, in radians.
+ end        The ending angle for the arc, in radians.
+ aspect     The ratio of the length of the y axis to the length of the
+            x axis, used to draw ellipses.
+
+ To convert from degrees to radians, multiply degrees by (PI / 180).
+
+</pre>
+Example:<pre>
+Circle(100,100),50
+</pre>
+<hr/>
+
+<h3>
+<a name="COLOR"></a>COLOR</h3>
+<b>Syntax</b> COLOR forecolor[,backcolor]<br/>
+Sets the foreground color and optionally the backgroud color.
+Example:<pre>
+REM Create an image for a counter.
+const BLUE=1
+image 300,20,-1
+locate 1,1
+color BLUE
+print "Hello visitor # ";cnt
+</pre>
+<hr/>
+
+<h3>
+<a name="DRAW"></a>DRAW</h3>
+<b>Syntax</b>
+DRAW drawstring$<br/>
+Draws lines, moves cursor, writes text.
+<pre>
+      Line-drawing and cursor-movement commands:
+        D[n]            Moves cursor down n units.
+        E[n]            Moves cursor up and right n units.
+        F[n]            Moves cursor down and right n units.
+        G[n]            Moves cursor down and left n units.
+        H[n]            Moves cursor up and left n units.
+        L[n]            Moves cursor left n units.
+        M[{+|-}]x,y     Moves cursor to point x,y. If x is preceded
+                         by + or -, moves relative to the current point.
+        R[n]            Moves cursor right n units.
+        U[n]            Moves cursor up n units.
+        [B]             Optional prefix that moves cursor without drawing.
+        [N]             Optional prefix that draws and returns cursor to
+                        its original position.
+
+      Color and scale commands:
+        Cn              Sets the drawing color (n is a color attribute).
+        Pn1,n2          Sets the paint fill and border colors of an object
+                        (n1 is the fill-color attribute, n2 is the
+                        border-color attribute).
+        Sn              Determines the drawing scale by setting the length
+                        of a unit of cursor movement. The default n is 4,
+                        which is equivalent to 1 pixel.
+       
+      Writing Text
+         W[UDRL][n]|text| 
+                        Writes a text string to a graphics image at the current
+                        coordinate. The string is printed to the right, unless
+                        a direction is specified. U-Up, D-Down, R-Right, L-Left.
+                        If n is specified, the font size increases
+                        from 1 to 5. Delimiters must enclose text (|).
+                        Ex. DRAW "W3|Hi There!|"
+                        Ex. DRAW "WD3|This goes down!|"
+</pre>
+Example:<pre>
+DRAW  "U10D50H40L20"
+</pre>
+<hr/>
+
+<h3>
+<a name="IMAGE"></a>IMAGE</h3>
+<b>Syntax</b>
+IMAGE [w,h[,c]] [FROM fromfn$] [TO tofn$] [TYPE imagetype$]<br/>
+IMAGE CLOSE<br/>
+IMAGE CANCEL<br/>
+This command or SCREEN is necessary before using any of the graphics commands. 
+If creating a new graphic, 
+you must specify the width and height (w,h). You may optionally
+specify the background color c. If c is -1, then the image background is
+transparent. If you want to write the graphical image to a 
+file, then specify TO tofn$. You may also read from an existing image file as a 
+starting point by specifying <I>FROM fromfn$</I>. Only one image is active at
+any one time, so if writing to multiple files using the <I>TO tofn$</I> option,
+complete processing on one image before issuing another IMAGE command via
+<I>IMAGE CLOSE</I>. This command closes the image output file. The TYPE option
+specified the type of image file. The only current type available if "GIF".
+Future releases will support "JPEG" and "PNG".
+Example:<pre>
+IF a=1 THEN
+   IMAGE 400,400,7 TYPE "gif"
+ELSE
+   IMAGE FROM "my.gif"
+ENDIF
+</pre>
+<hr/>
+
+<h3>
+<a name="LINE"></a>LINE</h3>
+<b>Syntax</b>
+LINE [STEP] (x1,y1) - [STEP] (x2,y2) [,[color] [,B[F]]] 
+<br/>Draws a line from x1,y1 to x2,y2.
+<pre>
+ STEP          Specifies that coordinates are relative to the current
+               graphics cursor position.
+ (x1,y1),      The screen coordinates of the start of the line and of
+ (x2,y2)       the end of the line.
+ color         A color attribute that sets the color of the line or
+               rectangle.
+ B             Draws a rectangle instead of a line.
+ BF            Draws a filled box.
+
+</pre>
+Example:<pre>
+Line (100,100) - (200,200)
+</pre>
+<hr/>
+
+<h3>
+<a name="LOCATE"></a>LOCATE</h3>
+<b>Syntax</b> LOCATE row,column<br/>
+Move the graphics cursor to a row and column. Row starts at 1, 
+column starts at 1. One row equals 16 pixels, one column equals 8 pixels.
+Example:<pre>
+REM Create an image for a counter.
+image 300,20,-1
+locate 1,1
+print "Hello visitor # ";cnt
+</pre>
+<hr/>
+
+<h3>
+<a name="PAINT"></a>PAINT</h3>
+<b>Syntax</b>
+PAINT [STEP] (x,y) [,[paint] [,[bordercolor]]
+<br/>Paints a color at position x,y until bordercolor is encountered.
+Example:<pre>
+PAINT (100,100),4,7
+</pre>
+<hr/>
+
+<h3>
+<a name="PSET"></a>PSET</h3>
+<b>Syntax</b>
+PSET [STEP] (x1,y1) [,color]
+Placing a dot of color color at x,y.
+<pre>
+ STEP       Specifies that the x and y are expressed relative
+            to the current graphics cursor location.
+ (x ,y )    The screen coordinates of the pixel to be set.
+ color      A color attribute that sets the pixel color. If color is
+            omitted, PSET uses the current foreground color.
+</pre>
+Example:<pre>
+for j = 1 to 100
+PSET (100,j),1
+next
+</pre>
+<hr/>
+
+<h3>
+<a name="RGB"></a>RGB</h3>
+<b>Syntax</b> # = RGB (red,green,blue)<br/>
+Create your own colors based on the entensity of red, green, blue values. This
+function returns a number to be used in graphics commands requiring a color
+number. You must use this AFTER the IMAGE command.
+Example:<pre>
+mycolor = rgb(100,50,0)
+circle (100,100),80,mycolor
+</pre>
+<hr/>
+
+<h3>
+<a name="SCREEN"></a>SCREEN</h3>
+<b>Syntax</b> SCREEN number<br/>
+This command is given as a convenience for those converting graphics programs
+from QBasic. It is a substitute for the IMAGE command. The number following
+SCREEN should be between 1 and 13.
+Example:<pre>
+screen 12
+PRINT "Welcome Home!"
+</pre>
+<hr/>
+
+<h2>
+<a name="CGIxSTATEMENTS"></a>
+Internet and CGI Commands and Functions</h2>
+<br/><a href="#CONTENTTYPEHTML">CONTENTTYPEHTML</a>
+<br/><a href="#CONTENTTYPEIMAGE">CONTENTTYPEIMAGE</a>
+<br/><a href="#CONTENTTYPEPLAIN">CONTENTTYPEPLAIN</a>
+<br/><a href="#EMAIL">EMAIL</a>
+<br/><a href="#URLENCODE">URLENCODE</a>
+<br/><a href="#URLDECODE">URLDECODE</a>
+<br/><a href="#HTMLENCODE">HTMLENCODE</a>
+<br/><a href="#HTMLDECODE">HTMLDECODE</a>
+<br/><a href="#HTTPGET">HTTPGET</a>
+<br/><a href="#HTTPPOST">HTTPPOST</a>
+<hr/>
+<h3><a name="CONTENTTYPEHTML"></a>CONTENTTYPEHTML</h3>
+<b>Syntax</b>
+ContentTypeHTML<br/>
+Outputs a content type header of text/html. The command is equivalent to
+<br/><pre>print "Content-type: text/html"
+print</pre>
+Example:<pre>
+ContenttypeHTML
+print "&lt;H1&gt;Hello World&lt;/H1&gt;"
+</pre>
+<hr/>
+<h3><a name="CONTENTTYPEIMAGE"></a>CONTENTTYPEIMAGE</h3>
+<b>Syntax</b>
+ContentTypeIMAGE [imagetype$]<br/>
+Outputs a content type header of image/jpeg or image/gif. 
+The command is equivalent to
+<br/><pre>
+PRINT "Content-type: image/jpeg"
+PRINT
+REM or this if contenttypeimage "gif"
+PRINT "Content-type: image/gif"
+PRINT
+</pre>
+Example:<pre>
+ContenttypeIMAGE "gif"
+image 100,100
+circle (50,50),25
+</pre>
+<hr/>
+<h3><a name="CONTENTTYPEPLAIN"></a>CONTENTTYPEPLAIN</h3>
+<b>Syntax</b>
+ContentTypePlain<br/>
+Outputs a content type header of text/plain. The command is equivalent to
+<br/><pre>print "Content-type: text/plain"
+print</pre>
+Example:<pre>
+ContenttypePlain
+SHELL "dir"
+</pre>
+<hr/>
+
+<h3>
+<a name="EMAIL"></a>EMAIL</h3>
+Email somebody using SMTP.<br/>
+<b>Syntax</b>
+EMAIL [TO address$] [FROM address$] [SUBJECT subject$] 
+[ATTACH filename$] [VIA IpOrSiteAddress$] bodyofmessage$
+<br/>
+The VIA and TO parts are required. VIA and FROM only need to be identified once.
+Example:<pre>
+EMAIL FROM "bill@bill.com" VIA "mail.myisp.com"
+EMAIL TO "joe@joe.com" SUBJECT "Last Meeting" msg$
+</pre>
+Example 2: Mail web form information<pre>
+REM
+REM  mailform.b - Generic mail form results to someone
+REM
+Contenttypehtml
+email via "123.45.67.89" from "joe@joe.com"
+j=1
+while (formfield_name$(j) <> "") AND (j<100)
+   body$ = body$+formfield_name$(j)+" : "+formfield_value$(j)+chr$(13)+chr$(10)
+   j=j+1
+wend
+email to "joe@joe.com" subject "form submission" body$
+? "Thank you for the information."
+</pre>
+<hr/>
+<h3>
+<a name="URLENCODE"></a>URLENCODE$</h3>
+$<b>Syntax</b>
+UrlEncode$(S$)<br/>
+Performs standard URL encoding on string S$ and returns the encoded string.
+<br/>Example:<pre>
+print urlencode$("subject=birds nest")
+</pre>
+<hr/>
+<h3><a name="URLDECODE"></a>URLDECODE$</h3>
+<b>Syntax</b>
+UrlDecode$(S$)<br/>
+Performs standard URL decoding on string S$ and returns the decoded string.
+<br/>Example:<pre>
+print urldecode$("subject=birds+nest")
+</pre>
+<hr/>
+<h3><a name="HTMLENCODE"></a>HTMLENCODE$</h3>
+<b>Syntax</b>
+HTMLDecode$(S$)<br/>
+Translates special characters of string S$ into metacharacters 
+and returns the decoded string.
+<br/>Example:<pre>
+print htmlencode$("&lt;STRONG&gt;")
+</pre>
+<hr/>
+<h3><a name="HTMLDECODE"></a>HTMLDECODE$</h3>
+<b>Syntax</b>
+HTMLDecode$(S$)<br/>
+Decode meta characters on string S$ and returns the decoded string.
+<br/>Example:<pre>
+print htmldecode$("&amp;lt;STRONG&amp;gt;")
+</pre>
+<hr/>
+<h3><a name="HTTPGET"></a>HTTPGET$</h3>
+<b>Syntax</b>
+HTTPGET$ hostname$,filename$[,headerarrayname$][,NOHEADER] <br/>
+Retreives a web page using the HTTP GET method (just like entering an URL
+in a browser and pressing enter). The results (HTML) are returned in an
+array named HTTPDATA$. The number of entries in the array is stored in
+variable HTTPDATACOUNT. HTTPDATA$ also stores the returning HTTP header 
+information. This header information is separated by an empty entry 
+(representing an empty line or carriage return:chr$(13)) in HTTPDATA$.
+hostname$ - name of web site host, either an IP address or host name 
+ (ie. www.yahoo.com)
+filename$ - the name of the file to be returned from the host.
+headerarrayname$ - the name of the array variable holding optional header data
+ to be posted. The array index starts at zero.
+NOHEADER - optional keyword that specifies that returned header data is 
+ not to be stored in httpdata$.
+<br/>Example:<pre>
+httpget "www.yahoo.com","/"
+for j = 1 to httpdatacount
+    if httpdata$(j) = "" then ok = -1
+    if ok then print httpdata$(j)
+next
+? "&lt;HR&gt;"
+httpget "www.lycos.com","/",NOHEADER
+for j = 1 to httpdatacount
+    print httpdata$(j)
+next
+</pre>
+<hr/>
+<h3><a name="HTTPPOST"></a>HTTPPOST$</h3>
+<b>Syntax</b>
+HTTPPOST$ hostname$,action$,vararrayname$[,headerarrayname$][,NOHEADER]<br/>
+Retreives a web page using the HTTP POST method (web forms usually submit
+data this way). The results (HTML) are returned in an
+array named HTTPDATA$. The number of entries in the array is stored in
+variable HTTPDATACOUNT. 
+hostname$ - name of web site host, either an IP address or host name 
+ (ie. www.yahoo.com)
+action$ - this is what is normally specified in the ACTION argument of the 
+FORM tag.
+varrayname$ - the name of the array variable holding the data to be posted.
+ The data is in name=value format and the array index starts at zero.
+headerarrayname$ - the name of the array variable holding optional header data
+ to be posted.
+NOHEADER - optional keyword that specifies that returned header data is 
+ not to be stored in httpdata$.
+<br/>Example:<pre>
+httppost "www.ddginc-usa.com","/cgibasic.exe/cal.b", ""
+for j = 1 to httpdatacount
+    print httpdata$(j)
+next
+</pre>
+<hr/>
+
+<h2>
+<a name="MISCELLANEOUSxCOMMANDS"></a>
+Miscellaneous Commands</h2>
+<a href="#END">END</a>
+<br/><a href="#ENVIRON">ENVIRON$</a>
+<br/><a href="#INCLUDE">INCLUDE</a>
+<br/><a href="#RANDOMIZE">RANDOMIZE</a>
+<br/><a href="#REM">REM</a>
+<br/><a href="#SHELL">SHELL</a>
+<br/><a href="#SLEEP">SLEEP</a>
+<br/><a href="#SPLIT">SPLIT</a>
+<br/><a href="#SWAP">SWAP</a>
+<hr/>
+
+<h3><a name="END"></a>END</h3>
+<b>Syntax</b>
+END<br/>
+END stops execution of the program.  Execution also stops without END after the last
+line of code is executed.
+Example:<pre>if s$ = "STOP" then end
+</pre>
+<hr/>
+
+<h3><a name="ENVIRON"></a>ENVIRON$</h3>
+<b>Syntax</b>
+value$ = environ$(name$)<br/>
+Returns the value of environment variable name$ as a string.
+Example:<pre>
+print environ$("PATH")
+</pre>
+<hr/>
+
+<h3><a name="INCLUDE"></a>$INCLUDE:</h3>
+<b>Syntax</b>
+$INCLUDE: "filename"<br/>
+Include a file into the source code. The WebBasic file is merged into the source
+code.
+Example:<pre>
+REM My program
+$INCLUDE: "common.b"
+print "Hello World"
+</pre>
+<hr/>
+
+<h3>
+<a name="RANDOMIZE"></a>RANDOMIZE</h3>
+<b>Syntax</b>
+randomize seed<br/>
+Seed the random function (RND) with a new seed.
+Example:<pre>randomize 100
+</pre>
+<hr/>
+
+<h3><a name="REM"></a>REM</h3>
+<b>Syntax</b>
+REM followed by anything or nothing<br/>
+A remark or comment starts on a new line and continues until the next line.
+You may also use a single quote for a remark.
+Example:<pre>REM This is a comment
+' And so is this.
+</pre>
+<hr/>
+
+<h3><a name="SHELL"></a>SHELL</h3>
+<b>Syntax</b>
+SHELL cmd$<br/>
+Shell executes an external program using the operating system shell.
+Example:<pre>
+ContenttypePlain
+SHELL "dir"
+</pre>
+<hr/>
+
+<h3><a name="SLEEP"></a>SLEEP</h3>
+<b>Syntax</b>
+SLEEP n<br/>
+Suspends execution of program for n seconds. NOTE: You normally don't want to
+slow down CGI programs, use wisely.
+Example:<pre>
+sleep  1
+</pre>
+<hr/>
+
+<h3><a name="SPLIT"></a>SPLIT</h3>
+<b>Syntax</b>
+# = SPLIT(data$, varname$[,delimiter$])<br/>
+Split breaks a standard delimited string into pieces. It assigns
+a variable named varname$ the delimited data in data$. Each field of 
+data$ is assigned to variable varname$ as an array with field 1 assigned to
+index 1, field 2 to index 2, etc. Index 0 is set to data$.
+The delimiter for the data is the comma, unless delimiter$ is passed. 
+Delimiter$ may be more than one character. In that case, the field delimiter
+is one of the characters in delimiter$.
+The function returns the number of fields in data$.
+<br/>Example:
+<pre>REM Read comma delimited file test.csv and print data
+open "test.csv" for input as #1
+if err <> 0 then
+   print "File test.csv is missing"
+   end ' bail out
+endif
+20 line input #1, a$
+print "==================================================&lt;br&gt;"
+n=split(a$,"b",",")
+for j = 1 to n
+   print j,b$(j),"&lt;br&gt;"
+next
+if eof(1) = 0 then goto 20
+close
+</pre>
+<hr/>
+
+<h3>
+<a name="SWAP"></a>SWAP</h3>
+<b>Syntax</b>
+SWAP variable1, variable2<br/>
+SWAP exchanges the values of variable1 and variable2. Since a variable contains
+both string and numeric values, both types of information is exchanged.
+Example:<pre>a=1
+b=2
+swap a,b
+print a,b   ' 2,1
+<HTML>
+<HTML>
+swap a,b
+print a,b   ' 1,2
+REM Note that a$,b$ is the same as a,b
+swap a$,b$
+print a$,b$   '  2,1
+for j = 1 to 10
+   swap varray(j), varray(j+1)
+next
+</pre>
+<hr/>
+<h3>
+<a name="INDEX"></a><b>INDEX</b></h3>
+<a href="#ABS">ABS</a>
+<br/><a href="#APPEND">APPEND</a>
+<br/><a href="#ASC">ASC</a>
+<br/><a href="#ATN">ATN</a>
+<br/><a href="#SELECT">CASE</a>
+<br/><a href="#CENTER">CENTER$</a>
+<br/><a href="#CHDIR">CHDIR</a>
+<br/><a href="#CHR">CHR$</a>
+<br/><a href="#CGIxSTATEMENTS">CGI Commands and Functions</a>
+<br/><a href="#CIRCLE">CIRCLE</a>
+<br/><a href="#CLOSE">CLOSE</a>
+<br/><a href="#COLOR">COLOR TABLE</a>
+<br/><a href="#COMMAND">COMMAND$</a>
+<br/><a href="#CONDxANDxBRANCHING">Conditional and Branching Commands</a>
+<br/><a href="#CONTENTTYPEHTML">CONTENTTYPEHTML</a>
+<br/><a href="#CONTENTTYPEIMAGE">CONTENTTYPEIMAGE</a>
+<br/><a href="#CONTENTTYPEPLAIN">CONTENTTYPEPLAIN</a>
+<br/><a href="#COS">COS</a>
+<br/><a href="#CRUNCH">CRUNCH$</a>
+<br/><a href="#CTIME">CTIME</a>
+<br/><a href="#CURDIR">CURDIR$</a>
+<br/><a href="#DATA">DATA</a>
+<br/><a href="#DATABASExCOMMANDS">Database Commands- SQL and ODBC</a>
+<br/><a href="#DATE">DATE$</a>
+<br/><a href="#DATExCOMMANDS">Date and Time Commands and Functions</a>
+<br/><a href="#VARIABLES">DIM</a>
+<br/><a href="#DO">DO ... LOOP</a>
+<br/><a href="#DOLLAR">DOLLAR$</a>
+<br/><a href="#DOUBLEQUOTE">DOUBLEQUOTE$</a>
+<br/><a href="#DRAW">DRAW</a>
+<br/><a href="#EMAIL">EMAIL</a>
+<br/><a href="#ENVIRON">ENVIRON$</a>
+<br/><a href="#EOF">EOF</a>
+<br/><a href="#ERASE">ERASE</a>
+<br/><a href="#EXITxDO">EXIT DO</a>
+<br/><a href="#EXITxFOR">EXIT FOR</a>
+<br/><a href="#EXP">EXP</a>
+<br/><a href="#EXPRESSIONS">Expressions</a>
+<br/><a href="#EXTRACT">EXTRACT$</a>
+<br/><a href="#FILEEXISTS">FILEEXISTS</a>
+<br/><a href="#FILEISEXECUTABLE">FILEISEXECUTABLE</a>
+<br/><a href="#FILEISFOLDER">FILEISFOLDER</a>
+<br/><a href="#FILEISLEGAL">FILEISLEGAL</a>
+<br/><a href="#FILEISPROGRAM">FILEISPROGRAM</a>
+<br/><a href="#FILEISREADABLE">FILEISREADABLE</a>
+<br/><a href="#FILEISWRITEABLE">FILEISWRITEABLE</a>
+<br/><a href="#FILES">FILES</a>
+<br/><a href="#FILESIZE">FILESIZE</a>
+<br/><a href="#FILETIMESTAMP">FILETIMESTAMP</a>
+<br/><a href="#FILExCOMMANDS">File and Directory Commands</a>
+<br/><a href="#FIX">FIX</a>
+<br/><a href="#FOR">FOR</a>
+<br/><a href="#FORMATDATE">FORMATDATE$</a>
+<br/><a href="#FORMATTIME">FORMATTIME$</a>
+<br/><a href="#FREEFILE">FREEFILE</a>
+<br/><a href="#GOSUB">GOSUB</a>
+<br/><a href="#GOTO">GOTO</a>
+<br/><a href="#GRAPHICSxCOMMANDS">Graphics Commands</a>
+<br/><a href="#HEX">HEX$</a>
+<br/><a href="#HTMLDECODE">HTMLDECODE</a>
+<br/><a href="#HTMLENCODE">HTMLENCODE</a>
+<br/><a href="#HTTPGET">HTTPGET</a>
+<br/><a href="#HTTPPOST">HTTPPOST</a>
+<br/><a href="#IMAGE">IMAGE</a>
+<br/><a href="#INCLUDE">INCLUDE</a>
+<br/><a href="#INIFILE">Initialization File</a>
+<br/><a href="#INITCAP">INITCAP$</a>
+<br/><a href="#CGIxSTATEMENTS">Internet Commands and Functions</a>
+<br/><a href="#INSTR">INSTR</a>
+<br/><a href="#KILL">KILL</a>
+<br/><a href="#LCASE">LCASE$</a>
+<br/><a href="#LEFT">LEFT$</a>
+<br/><a href="#LEN">LEN</a>
+<br/><a href="#LINE">LINE</a>
+<br/><a href="#LINEINPUT">LINE INPUT</a>
+<br/><a href="#LOANAMT">LOANAMT</a>
+<br/><a href="#LOANPCT">LOANPCT</a>
+<br/><a href="#LOANPMT">LOANPMT</a>
+<br/><a href="#LOANTERM">LOANTERM</a>
+<br/><a href="#LOCK">LOCK - still testing</a>
+<br/><a href="#LOCATE">LOCATE</a>
+<br/><a href="#LOF">LOF</a>
+<br/><a href="#LOG">LOG</a>
+<br/><a href="#LOG10">LOG10</a>
+<br/><a href="#DO">LOOP</a>
+<br/><a href="#LPAD">LPAD$</a>
+<br/><a href="#LTRIM">LTRIM$</a>
+<br/><a href="#MATCH">MATCH</a>
+<br/><a href="#MAX">MAX</a>
+<br/><a href="#MID">MID$</a>
+<br/><a href="#MIN">MIN</a>
+<br/><a href="#MISCELLANEOUSxCOMMANDS">Miscellaneous Commands and Functions</a>
+<br/><a href="#MKDIR">MKDIR</a>
+<br/><a href="#MOD">MOD</a>
+<br/><a href="#HTTPGET">NOHEADER</a>
+<br/><a href="#NOW">NOW</a>
+<br/><a href="#NUMBERxCOMMANDS">Number Commands and Functions</a>
+<br/><a href="#OCT">OCT$</a>
+<br/><a href="#ODD">ODD</a>
+<br/><a href="#ORDINAL">ORDINAL$</a>
+<br/><a href="#OUTPUT">Output Commands</a>
+<br/><a href="#PAINT">PAINT</a>
+<br/><a href="#PRINT">PRINT USING</a>
+<br/><a href="#PRINT">PRINT</a>
+<br/><a href="#PSET">PSET</a>
+<br/><a href="#RANDOMIZE">RANDOMIZE</a>
+<br/><a href="#READ">READ</a>
+<br/><a href="#REM">REM</a>
+<br/><a href="#RENAME">RENAME</a>
+<br/><a href="#REPLACE">REPLACE$</a>
+<br/><a href="#RESTORE">RESTORE</a>
+<br/><a href="#RETURN">RETURN</a>
+<br/><a href="#REVERSE">REVERSE$</a>
+<br/><a href="#RGB">RGB</a>
+<br/><a href="#RIGHT">RIGHT$</a>
+<br/><a href="#RMDIR">RMDIR</a>
+<br/><a href="#RND">RND</a>
+<br/><a href="#ROMAN">ROMAN$</a>
+<br/><a href="#RPAD">RPAD$</a>
+<br/><a href="#RTRIM">RTRIM$</a>
+<br/><a href="#SCREEN">SCREEN</a>
+<br/><a href="#SELECT">SELECT CASE</a>
+<br/><a href="#SGN">SGN</a>
+<br/><a href="#SHELL">SHELL</a>
+<br/><a href="#SIMILAR">SIMILAR</a>
+<br/><a href="#SIN">SIN</a>
+<br/><a href="#SLEEP">SLEEP</a>
+<br/><a href="#SOUNDEX">SOUNDEX$</a>
+<br/><a href="#SPACE">SPACE$</a>
+<br/><a href="#SPLIT">SPLIT</a>
+<br/><a href="#SQLCOLUMNS">SQLCOLUMNS</a>
+<br/><a href="#SQLCONNECT">SQLCONNECT</a>
+<br/><a href="#SQLDISCONNECT">SQLDISCONNECT</a>
+<br/><a href="#SQLEXEC">SQLEXEC</a>
+<br/><a href="#SQLTABLES">SQLTABLES</a>
+<br/><a href="#SQR">SQR</a>
+<br/><a href="#STR">STR$</a>
+<br/><a href="#STRING">STRING$</a>
+<br/><a href="#STRINGxCOMMANDS">String Commands and Functions</a>
+<br/><a href="#SWAP">SWAP</a>
+<br/><a href="#TAN">TAN</a>
+<br/><a href="#TIME">TIME$</a>
+<br/><a href="#TRIM">TRIM$</a>
+<br/><a href="#UCASE">UCASE$</a>
+<br/><a href="#UNLOCK">UNLOCK - still testing</a>
+<br/><a href="#URLDECODE">URLDECODE</a>
+<br/><a href="#URLENCODE">URLENCODE</a>
+<br/><a href="#VAL">VAL</a>
+<br/><a href="#VALUEOF">VALUEOF$</a>
+<br/><a href="#WEEKDAY">WEEKDAY</a>
+<br/><a href="#WHILE">WHILE</a>
+<br/><a href="#PRINT">WRITE</a>
+<br/>
+<script type="text/javascript"><!--
+google_ad_client = "pub-2674404638298268";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text_image";
+google_ad_channel ="";
+google_color_border = "FFFFC0";//"000000";
+google_color_bg = "FFFFC0";
+google_color_link = "0000CC";
+google_color_url = "008000";
+google_color_text = "000000";
+//--></script>
+<script type="text/javascript"   src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+<hr/>
+WebBasic Interpreter home page is at 
+<a href=//www.ddginc-usa.com/webbas.htm>
+http://www.ddginc-usa.com/webbas.htm</a>.<P>
+<center>
+<b>&copy; 1998 <a href="/">
+Data Design Group, Inc.</a></b> All Rights Reserved
+</center>
+</body>
+</html>
